@@ -20,6 +20,8 @@ from ..modeling import (
 from ..prompting import ALL_FIELDS, resolve_selection
 from ..safety_principles import augment_with_default_safety_principles_v2
 
+logger = logging.getLogger(__name__)
+
 
 class BaseScopeGuardV2:
     _registry: dict[str, dict[str, type[ScopeGuardV2 | AsyncScopeGuardV2]]] = {}
@@ -133,7 +135,7 @@ class BaseScopeGuardV2:
         try:
             return ScopeGuardV2InputTypeAdapter.validate_python(conversation)
         except ValidationError as e:
-            logging.error("Invalid input format for conversation")
+            logger.error("Invalid input format for conversation")
             raise e from None
 
     def _validate_conversations(
@@ -144,7 +146,7 @@ class BaseScopeGuardV2:
             try:
                 validated_conversations.append(self._validate_conversation(c))
             except ValidationError as e:
-                logging.error("Invalid input format for conversation")
+                logger.error("Invalid input format for conversation")
                 raise e from None
         return validated_conversations
 
