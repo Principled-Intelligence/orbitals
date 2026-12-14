@@ -15,6 +15,8 @@ from ..modeling import (
 from ..prompting import resolve_selection
 from .base import AsyncScopeGuardV2, ScopeGuardV2
 
+logger = logging.getLogger(__name__)
+
 
 def _selection_fields(
     output_fields: Iterable[str] | None, skip_evidences: bool | None
@@ -149,16 +151,16 @@ def _maybe_get_api_key(
     custom_headers: dict[str, str] | None,
 ) -> str | None:
     if args_api_key is not None:
-        logging.debug("Using API key from argument")
+        logger.debug("Using API key from argument")
         return args_api_key
 
     if custom_headers is not None and "X-API-Key" in custom_headers:
-        logging.debug("Using API key from custom headers")
+        logger.debug("Using API key from custom headers")
         return custom_headers.pop("X-API-Key")
 
     api_key = os.environ.get("PRINCIPLED_API_KEY")
     if api_key is not None:
-        logging.debug("Using API key from environment variable")
+        logger.debug("Using API key from environment variable")
 
     return api_key
 

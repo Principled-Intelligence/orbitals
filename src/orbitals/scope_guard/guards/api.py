@@ -13,6 +13,8 @@ from ..modeling import (
 )
 from .base import AsyncScopeGuard, DefaultModel, ScopeGuard
 
+logger = logging.getLogger(__name__)
+
 
 def _build_request_data(
     model: str | None,
@@ -71,16 +73,16 @@ def _maybe_get_api_key(
     custom_headers: dict[str, str] | None,
 ) -> str | None:
     if args_api_key is not None:
-        logging.debug("Using API key from argument")
+        logger.debug("Using API key from argument")
         return args_api_key
 
     if custom_headers is not None and "X-API-Key" in custom_headers:
-        logging.debug("Using API key from custom headers")
+        logger.debug("Using API key from custom headers")
         return custom_headers.pop("X-API-Key")
 
     api_key = os.environ.get("PRINCIPLED_API_KEY")
     if api_key is not None:
-        logging.debug("Using API key from environment variable")
+        logger.debug("Using API key from environment variable")
 
     return api_key
 

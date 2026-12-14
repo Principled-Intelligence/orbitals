@@ -17,6 +17,8 @@ from ..modeling import (
     ClaimExtractorOutput,
 )
 
+logger = logging.getLogger(__name__)
+
 DefaultModel = Literal["claim-extractor"]
 
 MODEL_MAPPING = {
@@ -53,7 +55,7 @@ class BaseClaimExtractor:
     @classmethod
     def maybe_map_model(cls, model: DefaultModel | str) -> str:
         if model in MODEL_MAPPING:
-            logging.warning(
+            logger.warning(
                 f"Detected simplified model name, using {MODEL_MAPPING[model]}"
             )
             return MODEL_MAPPING[model]
@@ -92,7 +94,7 @@ class BaseClaimExtractor:
         try:
             return ClaimExtractorInputTypeAdapter.validate_python(conversation)
         except ValidationError as e:
-            logging.error("Invalid input format for conversation")
+            logger.error("Invalid input format for conversation")
             raise e from None
 
     def _validate_conversations(
@@ -103,7 +105,7 @@ class BaseClaimExtractor:
             try:
                 validated_conversations.append(self._validate_conversation(c))
             except ValidationError as e:
-                logging.error("Invalid input format for conversation")
+                logger.error("Invalid input format for conversation")
                 raise e from None
         return validated_conversations
 

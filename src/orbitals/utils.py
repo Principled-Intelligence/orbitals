@@ -1,6 +1,8 @@
 import logging
 import os
 
+logger = logging.getLogger(__name__)
+
 
 def maybe_configure_gpu_usage():
     """
@@ -11,7 +13,7 @@ def maybe_configure_gpu_usage():
     Uses nvidia-ml-py (pynvml) to avoid triggering CUDA initialization from torch.
     """
     if "CUDA_VISIBLE_DEVICES" in os.environ:
-        logging.info(
+        logger.info(
             "CUDA_VISIBLE_DEVICES is already set, not auto-configuring GPU usage"
         )
         return
@@ -19,13 +21,13 @@ def maybe_configure_gpu_usage():
     try:
         import pynvml  # ty: ignore[unresolved-import]
     except ModuleNotFoundError:
-        logging.debug("nvidia-ml-py not available, skipping GPU auto-configuration")
+        logger.debug("nvidia-ml-py not available, skipping GPU auto-configuration")
         return
 
     try:
         pynvml.nvmlInit()
     except pynvml.NVMLError:
-        logging.error("NVML initialization failed, skipping GPU auto-configuration")
+        logger.error("NVML initialization failed, skipping GPU auto-configuration")
         return
 
     try:
@@ -45,7 +47,7 @@ def maybe_configure_gpu_usage():
 
         if best_idx is not None:
             if device_count > 1:
-                logging.warning(
+                logger.warning(
                     f"Auto-configuring to use GPU {best_idx} with {best_free / 1024**3:.2f} GB free"
                 )
             os.environ["CUDA_VISIBLE_DEVICES"] = str(best_idx)
